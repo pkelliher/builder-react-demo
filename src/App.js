@@ -1,34 +1,57 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 function App() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
-  const fetchUsers = async () => {
-    setLoading(true);
-    const res = await fetch('https://randomuser.me/api/?results=5');
-    const data = await res.json();
-    setUsers(data.results);
-    setLoading(false);
+  // Handle form submission
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    console.log('Form submission:', { name, email });
+    setName('');
+    setEmail('');
   };
 
+  // Fetch users on mount
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/users')
+      .then((res) => res.json())
+      .then((data) => setUsers(data))
+      .catch((err) => console.error('Error fetching users:', err));
+  }, []);
+
   return (
-    <div style={{ padding: 32, fontFamily: 'Arial' }}>
-      <h1>Builder.io Demo App</h1>
-      <p>This app demonstrates React hooks and API fetching.</p>
+    <div style={{ padding: '2rem', fontFamily: 'Arial, sans-serif' }}>
+      <h1>Hello Builder.io</h1>
 
-      <button onClick={fetchUsers}>Refresh Users</button>
+      {/* Form */}
+      <form onSubmit={handleSubmit} style={{ marginBottom: '2rem' }}>
+        <input
+          type="text"
+          placeholder="Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          style={{ marginRight: '0.5rem', padding: '0.5rem' }}
+        />
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          style={{ marginRight: '0.5rem', padding: '0.5rem' }}
+        />
+        <button type="submit" style={{ padding: '0.5rem 1rem' }}>
+          Submit
+        </button>
+      </form>
 
-      {loading && <p>Loading...</p>}
-
+      {/* Fetched API data */}
+      <h2>Users:</h2>
       <ul>
-        {users.map(user => (
-          <li key={user.login.uuid}>
-            {user.name.first} {user.name.last}
+        {users.map((user) => (
+          <li key={user.id}>
+            {user.name} ({user.email})
           </li>
         ))}
       </ul>
