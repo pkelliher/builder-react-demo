@@ -1,17 +1,26 @@
-import React from "react";
+import React, { useState, useEffect } from 'react';
+import UserCard from './UserCard';
 
-export default function UserList({ users }) {
+function UserList() {
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    fetch('https://randomuser.me/api/?results=5')
+      .then(res => res.json())
+      .then(data => setUsers(data.results))
+      .catch(err => console.error(err));
+  }, []);
+
   return (
-    <div style={{ marginTop: "2rem" }}>
+    <div>
       <h2>Users</h2>
       <ul>
-        {users.map(user => (
-          <li key={user.id || user.email}>
-            {user.name || user.email} <br />
-            {user.username && <small>@{user.username}</small>}
-          </li>
+        {users.map((user, index) => (
+          <UserCard key={index} user={user} />
         ))}
       </ul>
     </div>
   );
 }
+
+export default UserList;
